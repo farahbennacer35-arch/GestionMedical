@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Rendez-vous</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container-fluid {
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            transition: transform 0.6s ease;
+            transform: scale(0);
+        }
+
+        .glass-card:hover::before {
+            transform: scale(1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.25);
+        }
+
+        .header-card {
+            padding: 2rem;
+            margin-bottom: 2rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-card h1 {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .avatar:hover::before {
+            transform: translateX(100%);
+        }
+
+        .avatar:hover {
+            transform: rotate(5deg) scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .neon-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .neon-button:hover::before {
+            left: 100%;
+        }
+
+        .neon-button::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .neon-button:hover::after {
+            opacity: 1;
+        }
+
+        .neon-button i, .neon-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .neon-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .neon-button:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-home:hover {
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .form-control {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: #374151;
+            font-size: 1rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .form-control:focus::placeholder {
+            transform: translateX(10px);
+            opacity: 0.7;
+        }
+
+        .btn-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-search::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease;
+        }
+
+        .btn-search:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-search i {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-search:hover i {
+            transform: rotate(15deg) scale(1.2);
+        }
+
+        .appointment-card {
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.6s ease-out both;
+            position: relative;
+        }
+
+        .appointment-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .appointment-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .appointment-card:nth-child(1) { animation-delay: 0.1s; }
+        .appointment-card:nth-child(2) { animation-delay: 0.2s; }
+        .appointment-card:nth-child(3) { animation-delay: 0.3s; }
+        .appointment-card:nth-child(4) { animation-delay: 0.4s; }
+        .appointment-card:nth-child(5) { animation-delay: 0.5s; }
+        .appointment-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .appointment-card h5 {
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .appointment-card p {
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .appointment-card p i {
+            color: #667eea;
+            width: 20px;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .appointment-card:hover .status-badge {
+            transform: translateY(-2px);
+        }
+
+        .appointment-card:hover .status-badge::before {
+            left: 100%;
+        }
+
+        .status-pending {
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            color: #d97706;
+        }
+
+        .status-confirmed {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #16a34a;
+        }
+
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+        }
+
+        .btn-action {
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease;
+        }
+
+        .btn-action:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-confirm {
+            background: #dcfce7;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .btn-confirm:hover {
+            background: #16a34a;
+            color: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-edit:hover {
+            background: #2563eb;
+            color: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-action i {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-confirm:hover i {
+            transform: rotate(15deg) scale(1.2);
+        }
+
+        .btn-edit:hover i {
+            transform: rotate(15deg) scale(1.2);
+        }
+
+        .btn-delete:hover i {
+            transform: rotate(-15deg) scale(1.2);
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px 20px 0 0;
+            border: none;
+            padding: 1.5rem 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+            animation: modalHeaderGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes modalHeaderGlow {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            50% {
+                transform: translate(-20px, -20px);
+            }
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-label {
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.8rem;
+            transition: all 0.3s ease;
+            color: #374151;
+        }
+
+        .form-select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .modal-body .form-control:focus + .form-label {
+            color: #667eea;
+        }
+
+        .modal-footer {
+            border: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .btn-close {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6b7280;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+            animation: float 3s ease-in-out infinite;
+            color: #667eea;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .empty-state h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .header-card i {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .header-card:hover i {
+            transform: rotate(10deg);
+        }
+
+        .appointment-id {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .appointment-card:hover .appointment-id {
+            transform: rotate(5deg) scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="glass-card header-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h1><i class="fas fa-calendar-alt me-3"></i>Gestion des Rendez-vous</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="neon-button btn-home" onclick="window.location.href='http://localhost:8022/'">
+                    <i class="fas fa-home me-2"></i>Accueil
+                </button>
+                <button class="neon-button" data-bs-toggle="modal" data-bs-target="#appointmentModal" onclick="resetForm()">
+                    <i class="fas fa-plus me-2"></i>Nouveau Rendez-vous
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="d-flex gap-2">
+                    <input
+                            type="number"
+                            id="searchPatientId"
+                            class="form-control"
+                            placeholder="Entrer Patient ID"
+                    />
+                    <button class="btn-search" onclick="searchAppointments()">
+                        <i class="fas fa-search"></i>
+                        Rechercher
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" id="appointmentsContainer"></div>
+</div>
+
+<div class="modal fade" id="appointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">
+                    <i class="fas fa-calendar-plus me-2"></i>Nouveau Rendez-vous
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="appointmentId">
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-user me-2"></i>ID Patient
+                    </label>
+                    <input type="number" class="form-control" id="patientId" placeholder="1">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-user-md me-2"></i>ID Médecin
+                    </label>
+                    <input type="number" class="form-control" id="doctorId" placeholder="1">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-clock me-2"></i>Date et Heure
+                    </label>
+                    <input type="datetime-local" class="form-control" id="appointmentDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 10px; padding: 0.6rem 1.2rem;">
+                    Annuler
+                </button>
+                <button type="button" class="neon-button" onclick="saveAppointment()">
+                    <i class="fas fa-save me-2"></i>Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE = "http://localhost:8022/appointments";
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const savedPatientId = localStorage.getItem("patientId");
+        const patientInput = document.getElementById("patientId");
+
+        if (savedPatientId && patientInput) {
+            patientInput.value = savedPatientId;
+            document.getElementById("searchPatientId").value = savedPatientId;
+            loadAppointments(savedPatientId);
+        }
+    });
+
+    function resetForm() {
+        document.getElementById("appointmentId").value = '';
+        document.getElementById("patientId").value = localStorage.getItem("patientId") || '';
+        document.getElementById("doctorId").value = '';
+        document.getElementById("appointmentDate").value = '';
+        document.getElementById("modalTitle").innerHTML = '<i class="fas fa-calendar-plus me-2"></i>Nouveau Rendez-vous';
+    }
+
+    function editAppointment(id, patientId, doctorId, date) {
+        // Récupérer le rendez-vous depuis les données affichées
+        const appointments = JSON.parse(sessionStorage.getItem('currentAppointments') || '[]');
+        const appointment = appointments.find(a => a.id === id);
+
+        document.getElementById("appointmentId").value = id;
+        document.getElementById("patientId").value = patientId;
+        document.getElementById("doctorId").value = doctorId;
+        document.getElementById("appointmentDate").value = date + 'T00:00';
+
+        // Stocker l'objet complet pour la modification
+        if (appointment) {
+            sessionStorage.setItem('editingAppointment', JSON.stringify(appointment));
+        }
+
+        document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit me-2"></i>Modifier le Rendez-vous';
+
+        const modal = new bootstrap.Modal(document.getElementById("appointmentModal"));
+        modal.show();
+    }
+
+    async function loadAppointments(patientId) {
+        const container = document.getElementById("appointmentsContainer");
+
+        if (!patientId) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="glass-card empty-state">
+                        <i class="fas fa-search"></i>
+                        <h4>Entrez un ID Patient pour rechercher les rendez-vous</h4>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}?patientId=${patientId}`);
+            const data = await res.json();
+            displayAppointments(data);
+        } catch (e) {
+            console.error("Erreur chargement", e);
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="glass-card empty-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h4>Erreur de connexion au serveur</h4>
+                    </div>
+                </div>`;
+        }
+    }
+
+    function displayAppointments(appointments) {
+        const container = document.getElementById("appointmentsContainer");
+
+        // Sauvegarder les rendez-vous dans sessionStorage pour pouvoir récupérer le status
+        sessionStorage.setItem('currentAppointments', JSON.stringify(appointments));
+
+        if (!appointments || appointments.length === 0) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="glass-card empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <h4>Aucun rendez-vous trouvé</h4>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = appointments.map(a => `
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card appointment-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="appointment-id">#${a.id}</div>
+                        <h5 class="mb-0">Rendez-vous #${a.id}</h5>
+                    </div>
+                    <p><i class="fas fa-user"></i>Patient: ${a.patientId}</p>
+                    <p><i class="fas fa-user-md"></i>Médecin: ${a.doctorId}</p>
+                    <p><i class="fas fa-calendar"></i>Date: ${a.date}</p>
+                    <div class="mb-3">
+                        <span class="status-badge status-${a.status.toLowerCase()}">
+                            ${a.status === 'PENDING' ? '⏳ En attente' :
+            a.status === 'CONFIRMED' ? '✅ Confirmé' :
+                '❌ Annulé'}
+                        </span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        ${a.status === "PENDING" ? `
+                        <button class="btn-action btn-confirm flex-fill" onclick="confirmAppointment(${a.id})">
+                            <i class="fas fa-check me-2"></i>Confirmer
+                        </button>` : ""}
+                        <button class="btn-action btn-edit flex-fill" onclick="editAppointment(${a.id}, ${a.patientId}, ${a.doctorId}, '${a.date}')">
+                            <i class="fas fa-edit me-2"></i>Modifier
+                        </button>
+                        <button class="btn-action btn-delete flex-fill" onclick="deleteAppointment(${a.id})">
+                            <i class="fas fa-trash me-2"></i>Supprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    async function saveAppointment() {
+        const id = document.getElementById("appointmentId").value;
+        const patientId = document.getElementById("patientId").value;
+        const doctorId = document.getElementById("doctorId").value;
+        const dateTime = document.getElementById("appointmentDate").value;
+
+        if (!patientId || !doctorId || !dateTime) {
+            alert("⚠️ Veuillez remplir tous les champs");
+            return;
+        }
+
+        localStorage.setItem("patientId", patientId);
+
+        let appointment;
+
+        if (id) {
+            // Pour la modification, récupérer l'objet complet et mettre à jour les champs
+            const existingAppointment = JSON.parse(sessionStorage.getItem('editingAppointment') || '{}');
+            appointment = {
+                ...existingAppointment,
+                patientId: Number(patientId),
+                doctorId: Number(doctorId),
+                date: dateTime.split("T")[0]
+            };
+        } else {
+            // Pour la création, envoyer uniquement les champs nécessaires
+            appointment = {
+                patientId: Number(patientId),
+                doctorId: Number(doctorId),
+                date: dateTime.split("T")[0]
+            };
+        }
+
+        try {
+            const method = id ? "PUT" : "POST";
+            const url = id ? `${API_BASE}/${id}` : API_BASE;
+
+            console.log("Envoi:", method, url, appointment);
+
+            const res = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(appointment)
+            });
+
+            if (!res.ok) {
+                const errorText = await res.text();
+                console.error("Erreur API:", errorText);
+                alert("❌ Erreur: " + errorText);
+                return;
+            }
+
+            // Nettoyer le sessionStorage
+            sessionStorage.removeItem('editingAppointment');
+
+            bootstrap.Modal.getInstance(
+                document.getElementById("appointmentModal")
+            ).hide();
+
+            loadAppointments(patientId);
+            alert("✅ Rendez-vous " + (id ? "modifié" : "créé") + " avec succès");
+        } catch (error) {
+            console.error("Erreur:", error);
+            alert("❌ Erreur de connexion: " + error.message);
+        }
+    }
+
+    async function confirmAppointment(id) {
+        try {
+            await fetch(`${API_BASE}/${id}/confirm`, { method: "PUT" });
+            loadAppointments(localStorage.getItem("patientId"));
+        } catch (error) {
+            console.error("Erreur:", error);
+            alert("❌ Erreur lors de la confirmation");
+        }
+    }
+
+    async function deleteAppointment(id) {
+        if (!confirm("Êtes-vous sûr de vouloir supprimer ce rendez-vous ?")) {
+            return;
+        }
+
+        try {
+            await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+            loadAppointments(localStorage.getItem("patientId"));
+        } catch (error) {
+            console.error("Erreur:", error);
+            alert("❌ Erreur lors de la suppression");
+        }
+    }
+
+    function searchAppointments() {
+        const patientId = document.getElementById("searchPatientId").value;
+        if (!patientId) {
+            alert("⚠️ Veuillez entrer un ID Patient");
+            return;
+        }
+        localStorage.setItem("patientId", patientId);
+        document.getElementById("patientId").value = patientId;
+        loadAppointments(patientId);
+    }
+</script>
+
+</body>
+</html>
